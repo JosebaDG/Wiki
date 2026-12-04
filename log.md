@@ -43,3 +43,8 @@ Pendiente: que el protocolo del núcleo lo recoja; web, y las especialidades y l
 
 Ingesta de `7acc713` y `39aeecf` (Action Autoría y `AUTOR_COMMITS` como variable o secreto) y de `a2b7e76`, `ea6d4ab` y `2256374` (leer el registro con tope, el histórico y el «qué» corto). Se ponen al día fuentes/harness.md (con la errata de su línea 6), conceptos/registro-de-decisiones.md, conceptos/revision-de-lo-publico.md e index.md, donde el harness deja de salir «en construcción».
 Pendiente: las especialidades y los procedimientos, cuando entren en harness.
+
+## [2026-12-04] ingesta | harness · web al día y lo público reutilizable
+
+Ingesta de `be0fee8` (README en «primera versión completa» y atribución de la fuente Archivo), `48cf620` (Action Web al día y páginas huérfanas), `c2a5b55` (lo-publico.yml reutilizable con reglas extra) y `0e67530` (pages.yml prueba todas las páginas). Se ponen al día fuentes/harness.md y conceptos/revision-de-lo-publico.md.
+Pendiente: las especialidades y los procedimientos, cuando entren en harness.
