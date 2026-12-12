@@ -20,6 +20,8 @@ La Action de lo público revisa el árbol, las líneas añadidas de cada commit 
 
 La revisión del push a `main` solo descubre un mensaje indebido cuando ya está publicado ([nucleo/README](https://github.com/JosebaDG/harness/blob/84eccc45ea1a386ad7b94237b466c4b1279d645b/nucleo/README.md)). Por eso la comprobación no sustituye a la revisión de una persona antes de fusionar.
 
+Desde `c2a5b55` la Action es reutilizable: otro repo público la llama y le suma reglas propias guardadas como secretos. Las reglas universales corren siempre; las que van en secretos no corren en un PR que llega desde un fork, porque GitHub no se los pasa, y la Action lo avisa ([harness, lo-publico.yml](https://github.com/JosebaDG/harness/blob/c2a5b554c3b9821c9c0d68004882deb6aa3afe55/.github/workflows/lo-publico.yml)).
+
 Este Wiki usa la misma Action, adaptada, y las mismas reglas ([AGENTS.md](../AGENTS.md#reglas-de-lo-público)).
 
 ## Fuentes
