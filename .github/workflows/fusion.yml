@@ -1,0 +1,59 @@
+name: Fusión
+# Igual que fusion.yml del harness; fusiona.py se descarga del harness fijado a un commit.
+# NO fusiona: avisa. Cuando un PR cumple las tres condiciones («pasa» de lo público del dueño sobre el último
+# commit, comprobaciones en verde en ese commit y ninguna objeción abierta), pone la etiqueta «listo para fusionar»
+# y menciona al dueño una vez por commit (herramientas/fusiona.py, modo avisa). En un repo público solo la persona
+# pulsa fusionar: así se puede volver a repasar mientras no dispare la fusión, y Pages publica solo tras su clic.
+# Se mira al llegar una revisión y al terminar cada comprobación. Nunca para PR que vienen de un fork.
+on:
+  pull_request_review:
+    types: [submitted]
+  workflow_run:
+    workflows: ['Lo público', 'Web al día']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Número del PR'
+        required: true
+      prueba:
+        description: 'Solo decir si está listo, sin etiquetar ni avisar'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read         # no fusiona: sin permiso de escribir en el repo
+  pull-requests: write   # etiqueta y comentario de aviso en el PR
+  issues: write          # crear la etiqueta «listo para fusionar» la primera vez
+  checks: read           # leer las comprobaciones del commit
+
+jobs:
+  fusion:
+    name: Fusión   # fusiona.py no cuenta los checks que empiezan así (no se espera a sí misma)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request_review' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.pull_requests[0] != null)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: fusion-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || inputs.pr }}
+      cancel-in-progress: false
+    steps:
+      - name: fusiona.py del harness, fijado a un commit
+        env:
+          HARNESS_SHA: aa1b1db641280af5ed1c5256fa68eea27303a5e9
+        run: curl -fsSL "https://raw.githubusercontent.com/JosebaDG/harness/${HARNESS_SHA}/herramientas/fusiona.py" -o /tmp/fusiona.py
+      - name: Espera a que terminen las demás comprobaciones
+        if: github.event_name == 'pull_request_review'
+        run: sleep 20
+      - name: Avisa si se cumplen las tres condiciones (no fusiona)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FUSION_MODO: avisa
+          PR: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || inputs.pr }}
+          PRUEBA: ${{ inputs.prueba && '--prueba' || '' }}
+        run: python3 /tmp/fusiona.py "$PR" $PRUEBA
