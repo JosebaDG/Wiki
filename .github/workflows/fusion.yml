@@ -45,7 +45,7 @@ jobs:
     steps:
       - name: fusiona.py del harness, fijado a un commit
         env:
-          HARNESS_SHA: bd9785d55c42b98b30cf6c12c750680f4291e889
+          HARNESS_SHA: aa1b1db641280af5ed1c5256fa68eea27303a5e9
         run: curl -fsSL "https://raw.githubusercontent.com/JosebaDG/harness/${HARNESS_SHA}/herramientas/fusiona.py" -o /tmp/fusiona.py
       - name: Espera a que terminen las demás comprobaciones
         if: github.event_name == 'pull_request_review'
